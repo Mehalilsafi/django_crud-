@@ -1,0 +1,18 @@
+# secrets — NEVER inside an image
+.env
+
+# local Python environment (Mac binaries, useless in a Linux container)
+.venv/
+__pycache__/
+*.pyc
+
+# git history and editor files
+.git/
+.gitignore
+.vscode/
+.idea/
+
+# local data / generated files
+db.sqlite3
+media/
+staticfiles/
