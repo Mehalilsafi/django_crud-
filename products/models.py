@@ -10,7 +10,8 @@ class Product(models.Model):
     is_active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
+    stock = models.PositiveIntegerField(default=0, db_default=0)
+    sku = models.CharField(max_length=50, null=True, blank=True)
     class Meta:
         ordering = ["-created_at"]
 
