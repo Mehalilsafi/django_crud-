@@ -19,7 +19,7 @@ RUN uv sync --locked --no-dev
 
 
 COPY . .
-
+RUN SECRET_KEY=build-only DATABASE_URL=sqlite:////tmp/build.db python manage.py collectstatic --noinput
 EXPOSE 8000
 ENTRYPOINT ["./entrypoint.sh"]
 
