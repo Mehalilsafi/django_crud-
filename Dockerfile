@@ -20,7 +20,12 @@ RUN uv sync --locked --no-dev
 
 COPY . .
 RUN SECRET_KEY=build-only DATABASE_URL=sqlite:////tmp/build.db python manage.py collectstatic --noinput
+
+# Run as a normal user, not root: a bug in the app can then do much less damage.
+RUN useradd --create-home --uid 1000 app && chown -R app:app /app
+USER app
+
 EXPOSE 8000
 ENTRYPOINT ["./entrypoint.sh"]
 
-CMD ["gunicorn", "config.wsgi:application", "--workers", "3"]
+CMD ["gunicorn", "config.wsgi:application", "--workers", "3", "--access-logfile", "-"]

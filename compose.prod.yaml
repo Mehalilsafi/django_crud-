@@ -19,6 +19,7 @@ services:
       DJANGO_SETTINGS_MODULE: config.settings.prod
       DATABASE_URL: postgres://app:app@db:5432/app
       RUN_MIGRATIONS: "1"
+      HTTPS_ONLY: "0"   # the laptop has no HTTPS; on Render this stays unset (= on)
     ports:
       - "8000:8000"
     depends_on:
