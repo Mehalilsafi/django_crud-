@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: app
+          POSTGRES_DB: app
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U app -d app"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      SECRET_KEY: ci-only-not-a-real-secret
+      DEBUG: "0"
+      DATABASE_URL: postgres://app:app@localhost:5432/app
+
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+        with:
+          version: "0.13.1"
+
+      - name: Install dependencies from the lockfile
+        run: uv sync --locked
+
+      - name: Django system check
+        run: uv run python manage.py check
+
+      - name: No model change without its migration
+        run: uv run python manage.py makemigrations --check --dry-run
+
+      - name: All migrations apply on an empty database
+        run: uv run python manage.py migrate --noinput
+
+      # Phase 7 (later): tests and lint go here
+      # - name: Tests
+      #   run: uv run pytest
+
+      - name: Docker image builds
+        run: docker build -t django-products:ci .
