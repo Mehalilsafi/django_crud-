@@ -1,3 +1,4 @@
+import sentry_sdk
 from .base import *  # noqa: F403
 
 # Production behaviour, used by staging AND production (values differ via env vars).
@@ -39,3 +40,19 @@ SESSION_COOKIE_SECURE = HTTPS_ONLY  # login cookie only sent over HTTPS
 CSRF_COOKIE_SECURE = HTTPS_ONLY  # anti-forgery cookie only sent over HTTPS
 SECURE_HSTS_SECONDS = 3600 if HTTPS_ONLY else 0  # browsers: "only HTTPS for 1 hour"
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
+
+SENTRY_DSN = env("SENTRY_DSN", default="")
+if SENTRY_DSN:
+    sentry_sdk.init(
+        dsn=SENTRY_DSN,
+        environment=env("SENTRY_ENVIRONMENT"),  
+        release=env("RENDER_GIT_COMMIT", default=None),  
+        data_collection={
+            "user_info": False,
+            "http_bodies": [],
+            "cookies": {"mode": "off"},
+            "http_headers": {"request": {"mode": "denylist", "terms": ["forwarded", "-ip"]}},
+            "stack_frame_variables": False,
+            "database_query_data": False,
+        },
+    )
