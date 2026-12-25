@@ -158,3 +158,5 @@ LOGGING = {
         },
     },
 }
+
+SENTRY_TEST = env.bool("SENTRY_TEST", default=False)

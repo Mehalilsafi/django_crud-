@@ -19,7 +19,7 @@ from django.urls import include, path
 from django.conf import settings
 from django.conf.urls.static import static
 
-from .views import healthz,home
+from .views import healthz,home , sentry_test
 
 
 
@@ -31,3 +31,5 @@ urlpatterns = [
 ]
 if settings.DEBUG:
  urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+if settings.SENTRY_TEST:
+    urlpatterns += [path("sentry-test/", sentry_test)]
